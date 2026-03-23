@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fulvo - Creador de Equipos</title>
+    <link rel="stylesheet" href="style.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@300;400;600;800&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <button id="theme-toggle" class="theme-toggle" aria-label="Cambiar tema" title="Alternar Modo Claro / Oscuro">
+        <span id="theme-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"
+                fill="#334155" stroke="none" style="display:block; margin:auto;">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg></span>
+    </button>
+
+    <!-- Login Modal -->
+    <div id="login-modal" class="modal">
+        <div class="modal-content">
+            <h3 style="display:flex; align-items:center; justify-content:center; gap:0.5rem; font-size: 1.5rem;">
+                ⚽ Bienvenido a Fulvo
+            </h3>
+            <p style="color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.95rem;">
+                Ingresa tu nombre de usuario para iniciar sesión. Tu historial se guardará en tu dispositivo bajo este
+                perfil.
+            </p>
+            <form id="login-form">
+                <input type="text" id="username-input" placeholder="Nombre (ej. Juan)" required autocomplete="off"
+                    style="margin-bottom: 1rem;">
+                <input type="password" id="password-input" placeholder="Contraseña nueva o existente" required
+                    autocomplete="off" style="margin-bottom: 0.5rem;">
+                <p id="login-error-msg" class="hidden"
+                    style="color: var(--danger); font-size: 0.85rem; text-align: left; margin-bottom: 1rem;"></p>
+                <button type="submit" class="btn-primary">Entrar y Jugar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Match Record Modal -->
+    <div id="match-record-modal" class="modal hidden">
+        <div class="modal-content" style="max-width: 700px; width: 95%;">
+            <h3 style="display:flex; align-items:center; justify-content:center; gap:0.5rem;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    style="color:var(--primary)">
+                    <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+                    <line x1="4" x2="4" y1="22" y2="15" />
+                </svg>
+                Registrar Partido
+            </h3>
+
+            <div class="input-group" style="text-align: left; margin-bottom: 1.5rem;">
+                <label for="match-location" style="display:flex; align-items:center; gap:0.3rem;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        style="color:var(--text-muted)">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                        <circle cx="12" cy="10" r="3" />
+                    </svg>
+                    Lugar del Partido <span style="color:var(--danger)">*</span>
+                </label>
+                <input type="text" id="match-location" placeholder="Ej. Cancha 1, Fútbol 5 Los Pinos..."
+                    autocomplete="off" required>
+            </div>
+
+            <div id="match-teams-container" class="match-teams-grid"></div>
+            <div style="display:flex; gap:1rem; margin-top: 1.5rem;">
+                <button id="cancel-match-btn" class="btn-danger">Cancelar</button>
+                <button id="save-match-btn" class="btn-success" style="margin-bottom:0;">Guardar Partido</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Match Modal -->
+    <div id="edit-match-modal" class="modal hidden">
+        <div class="modal-content" style="max-width: 400px; width: 90%;">
+            <h3 style="display:flex; align-items:center; justify-content:center; gap:0.5rem;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    style="color:var(--text-muted)">
+                    <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
+                </svg>
+                Editar Registro
+            </h3>
+            <div class="input-group" style="text-align: left; margin-bottom: 1rem;">
+                <label for="edit-match-location">Lugar / Torneo</label>
+                <input type="text" id="edit-match-location" autocomplete="off">
+            </div>
+            <div class="input-group" style="text-align: left; margin-bottom: 1.5rem;">
+                <label for="edit-match-date">Fecha y Hora</label>
+                <input type="text" id="edit-match-date" autocomplete="off">
+            </div>
+
+            <div id="edit-match-teams-container"></div>
+
+            <div style="display:flex; gap:1rem; margin-top: 1.5rem;">
+                <button id="cancel-edit-match" class="btn-danger">Cancelar</button>
+                <button id="save-edit-match" class="btn-success" style="margin-bottom:0;">Guardar Cambios</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Frequent Players Modal -->
+    <div id="frequent-players-modal" class="modal hidden">
+        <div class="modal-content" style="max-width: 500px; width: 95%;">
+            <h3 style="display:flex; align-items:center; justify-content:center; gap:0.5rem; color:var(--text-main);">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    style="color:var(--primary);">
+                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                </svg>
+                Jugadores Frecuentes
+            </h3>
+            <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:1rem;">Agrega rápidamente a los jugadores
+                de siempre.</p>
+
+            <input type="text" id="frequent-search" class="team-name-input" placeholder="🔍 Buscar jugador..."
+                style="border:1px solid var(--border-color); border-radius:8px; font-size:1rem; text-align:left; padding:0.6rem 1rem; margin-bottom:1rem; font-weight:normal;"
+                autocomplete="off">
+
+            <ul id="frequent-players-list" class="players-list" style="text-align:left; max-height: 40vh;">
+                <!-- Populated by JS -->
+            </ul>
+
+            <button id="close-frequent-btn" class="btn-primary" style="margin-top:1rem;">Cerrar Ventana</button>
+        </div>
+    </div>
+
+    <!-- Delete Match Modal -->
+    <div id="delete-match-modal" class="modal hidden">
+        <div class="modal-content" style="max-width: 400px; width: 90%;">
+            <h3 style="display:flex; align-items:center; justify-content:center; gap:0.5rem; color:var(--danger)">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 6h18" />
+                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                </svg>
+                Borrar Registro
+            </h3>
+            <p style="color: var(--text-muted); margin-bottom: 2rem; font-size: 0.95rem;">
+                ¿Seguro que quieres borrar este partido permanentemente? Esta acción no se puede deshacer.
+            </p>
+            <div style="display:flex; gap:1rem;">
+                <button id="cancel-delete-match" class="btn-primary">Cancelar</button>
+                <button id="confirm-delete-match" class="btn-danger" style="margin-bottom:0;">Sí, Borrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Finish Tournament Modal -->
+    <div id="finish-tournament-modal" class="modal hidden">
+        <div class="modal-content" style="max-width: 400px; width: 90%;">
+            <h3 style="display:flex; align-items:center; justify-content:center; gap:0.5rem;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    style="color: #f59e0b;">
+                    <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+                    <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+                    <path d="M4 22h16" />
+                    <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+                    <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+                    <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+                </svg>
+                Finalizar Torneo
+            </h3>
+            <p style="color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.95rem;">
+                ¿Dónde se disputó este torneo?
+            </p>
+            <div class="input-group" style="text-align: left; margin-bottom: 1.5rem;">
+                <label for="tournament-location">Lugar del Torneo</label>
+                <input type="text" id="tournament-location" placeholder="Ej. Cancha 1, Fútbol 5..." autocomplete="off">
+            </div>
+            <div style="display:flex; gap:1rem;">
+                <button id="cancel-finish-tournament" class="btn-danger">Cancelar</button>
+                <button id="confirm-finish-tournament" class="btn-success" style="margin-bottom:0;">Guardar
+                    Historial</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stars Modal -->
+    <div id="stars-modal" class="modal hidden">
+        <div class="modal-content">
+            <h3>¿Nivel de <span id="modal-player-name"></span>?</h3>
+            <div class="stars-selector" id="stars-selector">
+                <button type="button" class="star-btn" data-value="1">★</button>
+                <button type="button" class="star-btn" data-value="2">★</button>
+                <button type="button" class="star-btn" data-value="3">★</button>
+                <button type="button" class="star-btn" data-value="4">★</button>
+                <button type="button" class="star-btn" data-value="5">★</button>
+            </div>
+            <button id="cancel-modal" class="btn-danger" style="margin-top: 1rem;">Cancelar</button>
+        </div>
+    </div>
+
+    <main class="container">
+        <header>
+            <div class="header-top-bar">
+                <h1 class="main-title">
+                    Bienvenido a <span style="color: var(--primary);">Fulvo</span> ⚽
+                </h1>
+                <div class="user-controls">
+                    <span id="current-username" class="username-display"></span>
+                    <button id="logout-btn" class="btn-danger logout-mini">Salir</button>
+                </div>
+            </div>
+            <p style="text-align:left; margin-top:0.5rem; margin-bottom: 1.5rem;">Añade jugadores y equilibra los
+                equipos para tu próximo partido</p>
+
+            <div class="tabs">
+                <button id="tab-builder" class="tab-btn active">Armar Equipos</button>
+                <button id="tab-history" class="tab-btn">Mi Historial</button>
+                <button id="tab-tournament" class="tab-btn hidden"
+                    style="color: #f59e0b; display: flex; align-items: center; gap: 0.4rem;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+                        <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+                        <path d="M4 22h16" />
+                        <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+                        <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+                        <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+                    </svg>
+                    Torneo
+                </button>
+            </div>
+        </header>
+
+        <div id="view-builder">
+            <div class="content">
+                <section class="card form-section">
+                    <h2>Añadir Jugador</h2>
+                    <form id="player-form">
+                        <div class="input-group">
+                            <label for="player-name">Nombre individual o Lista de WhatsApp</label>
+                            <textarea id="player-name" placeholder="Ej. Messi&#10;O pega una lista de varios nombres..."
+                                required autocomplete="off" rows="3"></textarea>
+                        </div>
+                        <button type="submit" class="btn-success">Añadir a la lista</button>
+                    </form>
+                </section>
+
+                <section class="card list-section">
+                    <div class="section-header">
+                        <h2>Jugadores Disponibles</h2>
+                        <span class="count-badge" id="player-count">0</span>
+                    </div>
+                    <ul id="players-list" class="players-list">
+                        <li class="empty-state">Aún no hay jugadores añadidos.</li>
+                    </ul>
+                    <div class="actions">
+                        <div class="team-count-container">
+                            <label for="team-count">Equipos:</label>
+                            <select id="team-count" class="select-css">
+                                <option value="2">2 Equipos</option>
+                                <option value="3">3 Equipos</option>
+                                <option value="4">4 Equipos</option>
+                                <option value="5">5 Equipos</option>
+                            </select>
+                        </div>
+                        <button id="generate-btn" class="btn-success" disabled>Generar Equipos</button>
+                        <button id="clear-btn" class="btn-danger" disabled>Limpiar Todos</button>
+                    </div>
+                </section>
+            </div>
+
+            <section id="teams-result" class="teams-container hidden">
+                <!-- Los equipos se renderizan aquí -->
+            </section>
+
+            <div id="save-match-container" class="hidden match-actions">
+                <button id="open-record-match-btn" class="btn-primary"
+                    style="max-width:300px; margin-bottom: 0;">Registrar Resultado</button>
+                <button id="start-tournament-btn" class="btn-success hidden"
+                    style="max-width:300px; margin-bottom: 0; display:flex; align-items:center; justify-content:center; gap:0.4rem;"></button>
+            </div>
+        </div>
+
+        <div id="view-tournament" class="hidden">
+            <h2
+                style="margin-bottom: 1.5rem; text-align: center; display:flex; align-items:center; justify-content:center; gap:0.5rem; color:#f59e0b;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+                    <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+                    <path d="M4 22h16" />
+                    <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+                    <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+                    <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+                </svg>
+                Tabla de Posiciones
+            </h2>
+            <div class="card" style="padding: 0;">
+                <div id="tournament-board">
+                    <!-- Tournament rows here -->
+                </div>
+            </div>
+            <div style="text-align: center; margin-top: 2rem;">
+                <button id="finish-tournament-btn" class="btn-danger" style="max-width: 300px;">Finalizar
+                    Torneo</button>
+            </div>
+        </div>
+
+        <div id="view-history" class="hidden">
+            <h2 style="margin-bottom: 1.5rem;">Tus partidos registrados</h2>
+            <div id="history-container" class="history-grid">
+                <!-- Matches appended here -->
+            </div>
+            <div id="empty-history" class="hidden"
+                style="text-align:center; color: var(--text-muted); padding:3rem; background: var(--card-bg); border-radius:12px; border:1px solid var(--border-color);">
+                Aún no has registrado ningún partido en tu historial.
+            </div>
+        </div>
+    </main>
+
+    <script type="module" src="script.js"></script>
+</body>
+
+</html>
